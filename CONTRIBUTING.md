@@ -26,7 +26,7 @@ Dependabot opens weekly update pull requests for npm packages and GitHub Actions
 | `npm run check:skills` | Validate the skills in `skills/` (frontmatter and the required sections) |
 | `npm run check:package` | Check the built package with publint and Are the Types Wrong (`exports`, `types`, ESM-only resolution). Run `npm run build` first. |
 | `npm run test:coverage` | Run the unit tests with a coverage report |
-| `npm run typecheck` | Type-check with `tsc --noEmit`, including the consumer-side types in `test/types` |
+| `npm run typecheck` | Type-check with `tsc --noEmit`, including the consumer-side types in `test/types`. `test/types/workers-types` has its own tsconfig, because the globals from `@cloudflare/workers-types` conflict with `@types/node`. |
 | `npm run format` | Format the code, writing the fixes (Prettier) |
 | `npm run format:check` | Check formatting without writing (Prettier) |
 | `npm run lint` | Lint the code without writing fixes (ESLint) |

@@ -23,7 +23,7 @@ export type EventContext<
   functionPath: string;
   waitUntil: (promise: Promise<unknown>) => void;
   passThroughOnException: () => void;
-  props: any;
+  props?: any;
   next: (input?: Request | string, init?: RequestInit) => Promise<Response>;
   env: Env & { ASSETS: { fetch: typeof fetch } };
   params: Params<P>;
