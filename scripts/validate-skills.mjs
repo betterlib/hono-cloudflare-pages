@@ -1,7 +1,4 @@
-// Validates the user-facing skills in skills/: a SKILL.md whose frontmatter
-// has a name (lowercase and hyphens, at most 64 characters) matching the
-// directory and a description of at most 1024 characters, and a body with
-// "When to use" and "Instructions" sections.
+// Validates the user-facing skills in skills/: a SKILL.md whose frontmatter has a name (lowercase and hyphens, at most 64 characters) matching the directory and a description of at most 1024 characters, and a body with "When to use" and "Instructions" sections.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 

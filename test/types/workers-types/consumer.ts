@@ -1,6 +1,5 @@
-// Consumer-side type usage in a Pages project whose globals come from
-// `@cloudflare/workers-types`. This file is type-checked only, with its own
-// tsconfig, because those globals conflict with `@types/node`.
+// Consumer-side type usage in a Pages project whose globals come from `@cloudflare/workers-types`.
+// This file is type-checked only, with its own tsconfig, because those globals conflict with `@types/node`.
 import { Hono } from "hono";
 import type { EventContext as AdapterEventContext } from "../../../src/index";
 import {

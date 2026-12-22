@@ -3,8 +3,7 @@ import { Hono } from "hono";
 import type { Context, Env, Input, MiddlewareHandler, Schema } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-// `BlankSchema` is not part of Hono's public API, so it is defined here with
-// the same shape Hono uses internally (`{}`).
+// `BlankSchema` is not part of Hono's public API, so it is defined here with the same shape Hono uses internally (`{}`).
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 type BlankSchema = {};
 
@@ -54,16 +53,14 @@ export const handle =
         waitUntil: eventContext.waitUntil,
         passThroughOnException: eventContext.passThroughOnException,
         props: {},
-        // `props` was added to Hono's `ExecutionContext` type in a later
-        // 4.x release. Passing it at runtime is harmless on older versions,
-        // which simply ignore the extra property.
+        // `props` was added to Hono's `ExecutionContext` type in a later 4.x release.
+        // Passing it at runtime is harmless on older versions, which simply ignore the extra property.
       } as Parameters<Hono<E, S, BasePath>["fetch"]>[2]
     );
   };
 
-// `Context` was only exported as a type from the `hono` entry point until
-// 4.12.23, so older 4.x versions have no constructor to import. The fallback
-// in `handleMiddleware` below covers those versions.
+// `Context` was only exported as a type from the `hono` entry point until 4.12.23, so older 4.x versions have no constructor to import.
+// The fallback in `handleMiddleware` below covers those versions.
 type ContextConstructor = new (
   req: Request,
   options: {
@@ -78,9 +75,8 @@ type ContextConstructor = new (
 const ContextConstructor = (hono as unknown as { Context?: ContextConstructor })
   .Context;
 
-// Reuse the installed Hono version's own path calculation and router so
-// `c.req.path` and the matched route are what a Hono app would see. The app
-// never handles a request.
+// Reuse the installed Hono version's own path calculation and router so `c.req.path` and the matched route are what a Hono app would see.
+// The app never handles a request.
 const createRequestResolver = () => {
   const app = new Hono();
   app.use((_c, next) => next());
@@ -93,8 +89,8 @@ const createRequestResolver = () => {
 };
 let resolveRequest: ReturnType<typeof createRequestResolver> | undefined;
 
-// The same default a Hono app passes to its contexts. Without it,
-// `c.notFound()` falls back to an empty 200 response.
+// The same default a Hono app passes to its contexts.
+// Without it, `c.notFound()` falls back to an empty 200 response.
 const notFoundHandler = (context: Context): Response =>
   context.text("404 Not Found", 404);
 
@@ -177,10 +173,8 @@ export function handleMiddleware<
       return runMiddleware(middleware, context, executionCtx);
     }
 
-    // Hono versions without a `Context` value export: let a throwaway Hono
-    // app create the context instead. The middleware itself, including its
-    // `next()` (which calls the Pages `next`), runs through `runMiddleware`
-    // exactly as in the direct path above.
+    // Hono versions without a `Context` value export: let a temporary Hono app create the context instead.
+    // The middleware itself, including its `next()` (which calls the Pages `next`), runs through `runMiddleware` exactly as in the direct path above.
     const app = new Hono();
     app.onError((error) => {
       throw error;
@@ -212,10 +206,20 @@ declare abstract class FetcherLike {
 }
 
 /**
+ * Serves static assets from the `ASSETS` binding in advanced mode.
+ * Returns `c.notFound()` when no asset matches, and throws a `TypeError` if the binding is missing.
+ * @see https://developers.cloudflare.com/pages/functions/advanced-mode/
+ * @example
+ * ```ts
+ * // _worker.js
+ * import { Hono } from 'hono'
+ * import { serveStatic } from 'hono-cloudflare-pages'
  *
- * @description `serveStatic()` is for advanced mode:
- * https://developers.cloudflare.com/pages/platform/functions/advanced-mode/#set-up-a-function
+ * const app = new Hono()
+ * app.use(serveStatic())
  *
+ * export default app
+ * ```
  */
 export const serveStatic = (): MiddlewareHandler => {
   return async (c) => {
