@@ -25,6 +25,8 @@ Change the import source and nothing else:
 
 ## Usage
 
+[examples/basic](https://github.com/betterlib/hono-cloudflare-pages/tree/main/examples/basic) is a small project you can run locally with `wrangler pages dev`.
+
 ### Functions routing with `handle`
 
 ```ts

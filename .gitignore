@@ -11,3 +11,5 @@ coverage/
 CLAUDE.local.md
 .wrangler/
 .cache/
+*.tgz
+examples/*/package-lock.json
