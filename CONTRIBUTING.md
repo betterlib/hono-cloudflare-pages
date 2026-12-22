@@ -60,6 +60,7 @@ Do not raise the floor or narrow the peer range without checking the candidate v
 
 - **Formatting is Prettier** (`.prettierrc.json`) and **linting is ESLint** (`eslint.config.js`, `typescript-eslint`'s recommended rules, with `eslint-config-prettier` disabling any ESLint rule that would conflict with Prettier's formatting). The `pre-commit` hook runs both on staged files.
 - **Unit tests live next to the code** as `*.test.ts`. End-to-end tests live in `test/e2e`, the sites they serve in `test/fixtures`, and consumer-side type usage in `test/types`.
+- **`examples/basic` is for users**, not a test fixture. CI does not run it, so follow its README once when you change the API it uses.
 - **Comments and docs are in English** and kept brief. Do not break a sentence across lines; wrap only at paragraph, list item, heading, or code block boundaries.
 - **Type-only imports use `import type`** (`verbatimModuleSyntax` is on).
 - **Keep the public API identical to the removed adapter**: `handle`, `handleMiddleware`, `serveStatic`, `getConnInfo`, and the `EventContext` type, with the same signatures. Derived code keeps its notice in `THIRD_PARTY_NOTICES.md`.
