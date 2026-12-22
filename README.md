@@ -98,7 +98,7 @@ CI runs the unit tests and type checks (including consumer-side type usage) agai
 
 The 4.0.0 floor is deliberate and verified, not just declared:
 
-- `Context` was only exported as a type from the `hono` entry point until 4.12.23, so there is no constructor to import on older 4.x versions. On those versions `handleMiddleware` lets a throwaway Hono app create the context instead, and runs the middleware through the same code path as the direct implementation. The same unit tests cover both paths.
+- `Context` was only exported as a type from the `hono` entry point until 4.12.23, so there is no constructor to import on older 4.x versions. On those versions `handleMiddleware` lets a throwaway Hono app create the context instead. The middleware itself, including its `next()` handling and error propagation, runs through the same `runMiddleware` code in both cases, and the same unit tests cover both paths. Small differences that come from Hono's own `Context` implementation remain version dependent: for example, a middleware that neither calls `next()` nor returns a response produces an empty 200 response on newer Hono versions and a 404 on older 4.x versions, matching what those Hono versions do with an unfinished context.
 - The `hono/conninfo` entry point only exists from 4.4.0, so `getConnInfo` uses a structurally identical type defined in this package instead of importing `GetConnInfo`.
 - `ExecutionContext.props` joined the types in a later 4.x release. This package always passes `props` at runtime; whether `c.executionCtx.props` is typed depends on your Hono version, as it did with the built-in adapter.
 
