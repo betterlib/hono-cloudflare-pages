@@ -313,6 +313,24 @@ describe("Middleware adapter for Cloudflare Pages", () => {
       path: new Hono().getPath(request, {}),
     });
   });
+
+  it("Should expose the same c.req.routePath as a catch-all middleware in a Hono app", async () => {
+    // Hono v5 removed `routePath` from the request type.
+    const readRoutePath = (c: { req: unknown }) =>
+      (c.req as { routePath?: string }).routePath;
+    const request = new Request("http://localhost/api/foo/42");
+    const app = new Hono();
+    app.use(async (c) => c.json({ routePath: readRoutePath(c) }));
+    const expected = await (await app.fetch(request)).json();
+
+    const handler = handleMiddleware(async (c) =>
+      c.json({ routePath: readRoutePath(c) })
+    );
+    const res = await handler(createEventContext({ request }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(expected);
+  });
 });
 
 describe("serveStatic()", () => {

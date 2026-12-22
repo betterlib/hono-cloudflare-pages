@@ -70,6 +70,7 @@ type ContextConstructor = new (
     env: unknown;
     executionCtx: unknown;
     path: string;
+    matchResult: unknown;
     notFoundHandler: (context: Context) => Response;
   }
 ) => Context;
@@ -77,14 +78,20 @@ type ContextConstructor = new (
 const ContextConstructor = (hono as unknown as { Context?: ContextConstructor })
   .Context;
 
-// Reuse the installed Hono version's own path calculation so `c.req.path`
-// matches what a Hono app would see, including encoded paths. The app is
-// only used for its public `getPath` and never handles a request.
-let pathApp: Hono | undefined;
-const getPath = (request: Request): string => {
-  pathApp ??= new Hono();
-  return pathApp.getPath(request, {});
+// Reuse the installed Hono version's own path calculation and router so
+// `c.req.path` and the matched route are what a Hono app would see. The app
+// never handles a request.
+const createRequestResolver = () => {
+  const app = new Hono();
+  app.use((_c, next) => next());
+  // The catch-all matches every request the same way, so one result is shared.
+  const matchResult = app.router.match("ALL", "/");
+  return (request: Request) => ({
+    path: app.getPath(request, {}),
+    matchResult,
+  });
 };
+let resolveRequest: ReturnType<typeof createRequestResolver> | undefined;
 
 // The same default a Hono app passes to its contexts. Without it,
 // `c.notFound()` falls back to an empty 200 response.
@@ -155,10 +162,11 @@ export function handleMiddleware<
     const env = { ...executionCtx.env, eventContext: executionCtx };
 
     if (ContextConstructor) {
+      resolveRequest ??= createRequestResolver();
       const context = new ContextConstructor(executionCtx.request, {
         env,
         executionCtx,
-        path: getPath(executionCtx.request),
+        ...resolveRequest(executionCtx.request),
         notFoundHandler,
       });
       return runMiddleware(middleware, context, executionCtx);
