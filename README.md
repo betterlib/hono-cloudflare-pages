@@ -104,7 +104,7 @@ The 4.0.0 floor is deliberate and verified, not just declared:
 - Inside `handleMiddleware` the matched route is always the catch-all `/*`, because a Pages `_middleware` function has no Hono route table. `c.req.routePath` returns `/*` on every 4.x version. Hono v5 removed that property, so it is `undefined` there, as in any Hono v5 app. `routePath(c)` from `hono/route` (Hono 4.8.0 and later) returns `/*` on both v4 and v5.
 - `engines.node` is `>=20`, lower than the 22.12.0 that Hono v5 needs. The package runs on Cloudflare Pages, so this only matters when you load it in Node.js, for example in tests. Hono v4 users on Node.js 20 get no `EBADENGINE` warning from this package, and Hono v5 declares its own higher requirement.
 - The `hono/conninfo` entry point only exists from 4.4.0, so `getConnInfo` uses a structurally identical type defined in this package instead of importing `GetConnInfo`.
-- `ExecutionContext.props` joined the types in a later 4.x release. This package always passes `props` at runtime; whether `c.executionCtx.props` is typed depends on your Hono version, as it did with the built-in adapter.
+- `ExecutionContext.props` joined the types in a later 4.x release. `handle` always passes an empty `props` object at runtime. In `handleMiddleware`, `c.executionCtx` is the Pages event context, which has no `props`, so `c.executionCtx.props` is `undefined`. Whether `c.executionCtx.props` is typed depends on your Hono version. All of this is the same as in the built-in adapter.
 
 ## API
 
