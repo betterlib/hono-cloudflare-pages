@@ -15,6 +15,6 @@
     "verbatimModuleSyntax": true,
     "types": ["node"]
   },
-  "exclude": ["test/fixtures"],
+  "exclude": ["test/fixtures", "test/types/workers-types"],
   "include": ["src", "test"]
 }
