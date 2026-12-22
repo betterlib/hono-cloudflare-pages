@@ -53,9 +53,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The peer range floor, the latest 4.x, the v5 floor, and the
-        # latest 5.x. The 4.0.0 job also exercises the fallback used on
-        # Hono versions without a `Context` value export.
+        # The peer range floor, the latest 4.x, the v5 floor, and the latest 5.x.
+        # The 4.0.0 job also exercises the fallback used on Hono versions without a `Context` value export.
         hono: ["4.0.0", "^4", "5.0.0", "^5"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,8 +88,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install --no-save --ignore-scripts hono@${{ matrix.hono }}
-      # Serves the fixtures with `wrangler pages dev`, the same runtime
-      # Cloudflare Pages uses.
+      # Serves the fixtures with `wrangler pages dev`, the same runtime Cloudflare Pages uses.
       - run: npm run test:e2e
 
   secrets:

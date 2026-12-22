@@ -1,4 +1,2 @@
-# Normalize all text files to LF, regardless of the platform or the
-# contributor's core.autocrlf setting, so the formatter (which writes LF)
-# never disagrees with what is checked out on Windows.
+# Normalize all text files to LF, regardless of the platform or the contributor's core.autocrlf setting, so the formatter (which writes LF) never disagrees with what is checked out on Windows.
 * text=auto eol=lf

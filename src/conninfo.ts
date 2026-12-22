@@ -1,8 +1,7 @@
 import type { Context } from "hono";
 
-// The `hono/conninfo` entry point (and its `GetConnInfo` type) only exists
-// from Hono 4.4.0, so the same shape is defined here. The resulting
-// `getConnInfo` stays assignable to `GetConnInfo` where that type exists.
+// The `hono/conninfo` entry point (and its `GetConnInfo` type) only exists from Hono 4.4.0, so the same shape is defined here.
+// The resulting `getConnInfo` stays assignable to `GetConnInfo` where that type exists.
 type GetConnInfo = (c: Context) => {
   remote: {
     transport?: "tcp" | "udp";

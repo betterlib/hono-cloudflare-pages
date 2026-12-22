@@ -5,7 +5,7 @@ A small Cloudflare Pages project that uses `hono-cloudflare-pages` with Hono v5.
 | File | What it shows |
 | --- | --- |
 | `functions/api/[[route]].ts` | A Hono app served with `handle`, and the client IP with `getConnInfo` |
-| `functions/_middleware.ts` | A Hono middleware for every request with `handleMiddleware` |
+| `functions/_middleware.ts` | A Hono middleware that runs on every request, with `handleMiddleware` |
 | `public/index.html` | A static asset that Pages serves without any code |
 
 ## Run it

@@ -1,5 +1,5 @@
-// Consumer-side type usage, checked against every Hono version in the CI
-// matrix. This file is type-checked only; it is not executed by the tests.
+// Consumer-side type usage, checked against every Hono version in the CI matrix.
+// This file is type-checked only; it is not executed by the tests.
 import { Hono } from "hono";
 import type { EventContext } from "../../src/index";
 import {
@@ -29,8 +29,7 @@ app.use("/static/*", serveStatic());
 
 export const onRequest = handle(app);
 
-// The handler returned by `handle` accepts a Pages event context whose env
-// carries the app bindings plus the ASSETS fetcher.
+// The handler returned by `handle` accepts a Pages event context whose env carries the app bindings plus the ASSETS fetcher.
 const pagesFunction: (
   context: EventContext<Bindings>
 ) => Response | Promise<Response> = onRequest;

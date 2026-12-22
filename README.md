@@ -2,7 +2,7 @@
 
 Cloudflare Pages adapter for [Hono](https://hono.dev), continued for Hono v5.
 
-Hono v5 removed the `hono/cloudflare-pages` adapter without a replacement. This package is that adapter, published separately with the same API, so a Pages project can upgrade to Hono v5 by changing one import.
+Hono v5 removed the `hono/cloudflare-pages` adapter without a replacement. This package is the same adapter with the same API, published separately, so a Pages project can upgrade to Hono v5 by changing the import source.
 
 ## Install
 
@@ -10,17 +10,17 @@ Hono v5 removed the `hono/cloudflare-pages` adapter without a replacement. This 
 npm install hono-cloudflare-pages
 ```
 
-Hono is a peer dependency: `^4 || ^5 || >=6`. The package works on Hono v4 as well, so you can switch the import first and upgrade Hono afterwards.
+Hono is a peer dependency: `^4 || ^5 || >=6`. The package also works on Hono v4, so you can change the import first and upgrade Hono later.
 
 ## Migrate from `hono/cloudflare-pages`
 
 Change the import source and nothing else:
 
 ```diff
--import { handle, handleMiddleware, serveStatic, getConnInfo } from "hono/cloudflare-pages";
--import type { EventContext } from "hono/cloudflare-pages";
-+import { handle, handleMiddleware, serveStatic, getConnInfo } from "hono-cloudflare-pages";
-+import type { EventContext } from "hono-cloudflare-pages";
+- import { handle, handleMiddleware, serveStatic, getConnInfo } from "hono/cloudflare-pages";
+- import type { EventContext } from "hono/cloudflare-pages";
++ import { handle, handleMiddleware, serveStatic, getConnInfo } from "hono-cloudflare-pages";
++ import type { EventContext } from "hono-cloudflare-pages";
 ```
 
 ## Usage
@@ -73,7 +73,7 @@ app.use(serveStatic());
 export default app;
 ```
 
-`serveStatic()` serves files through the `ASSETS` binding and falls through to `c.notFound()` when no asset matches. See the [Cloudflare Pages advanced mode documentation](https://developers.cloudflare.com/pages/functions/advanced-mode/) for the `_worker.js` setup.
+`serveStatic()` serves files through the `ASSETS` binding and returns `c.notFound()` when no asset matches. See the [Cloudflare Pages advanced mode documentation](https://developers.cloudflare.com/pages/functions/advanced-mode/) for the `_worker.js` setup.
 
 ### Client IP with `getConnInfo`
 
@@ -86,7 +86,7 @@ app.get("/api/ip", (c) => {
 });
 ```
 
-The address comes from the `cf-connecting-ip` header. The returned value is assignable to the `GetConnInfo` type from `hono/conninfo` where that entry point exists (Hono 4.4.0 and later).
+The address comes from the `cf-connecting-ip` header. The returned value is assignable to the `GetConnInfo` type from `hono/conninfo`, which exists in Hono 4.4.0 and later.
 
 ## Compatibility
 
@@ -94,25 +94,26 @@ The address comes from the `cf-connecting-ip` header. The returned value is assi
 | --- | --- |
 | 4.0.0 to latest 4.x | Yes |
 | 5.0.0 to latest 5.x | Yes |
-| 6.x and later | Declared in the peer range; not tested yet |
+| 6.x and later | Allowed by the peer range, but not tested yet |
 
 CI runs the unit tests, the type checks (including consumer-side type usage), and the `wrangler pages dev` end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x.
 
-The 4.0.0 floor is deliberate and verified, not just declared:
+Some behavior and types depend on the Hono version:
 
-- `Context` was only exported as a type from the `hono` entry point until 4.12.23, so there is no constructor to import on older 4.x versions. On those versions `handleMiddleware` lets a throwaway Hono app create the context instead. The middleware itself, including its `next()` handling and error propagation, runs through the same `runMiddleware` code in both cases, and the same unit tests cover both paths.
-- A middleware that neither calls `next()` nor returns a response produces an empty 200 response with the headers it set, on every Hono version. Hono's own default for an unfinished context is a 404 before 4.8.0, so this package sets the response itself.
-- Inside `handleMiddleware` the matched route is always the catch-all `/*`, because a Pages `_middleware` function has no Hono route table. `c.req.routePath` returns `/*` on every 4.x version. Hono v5 removed that property, so it is `undefined` there, as in any Hono v5 app. `routePath(c)` from `hono/route` (Hono 4.8.0 and later) returns `/*` on both v4 and v5.
-- `engines.node` is `>=20`, lower than the 22.12.0 that Hono v5 needs. The package runs on Cloudflare Pages, so this only matters when you load it in Node.js, for example in tests. Hono v4 users on Node.js 20 get no `EBADENGINE` warning from this package, and Hono v5 declares its own higher requirement.
-- The `hono/conninfo` entry point only exists from 4.4.0, so `getConnInfo` uses a structurally identical type defined in this package instead of importing `GetConnInfo`.
-- `ExecutionContext.props` joined the types in a later 4.x release. `handle` always passes an empty `props` object at runtime. In `handleMiddleware`, `c.executionCtx` is the Pages event context, which has no `props`, so `c.executionCtx.props` is `undefined`. Whether `c.executionCtx.props` is typed depends on your Hono version. All of this is the same as in the built-in adapter.
+- Before 4.12.23, `hono` exports `Context` only as a type, so `handleMiddleware` cannot construct it directly. On those versions it uses a temporary Hono app to create the context. The middleware, `next()`, and error handling run through the same code either way, and the same unit tests cover both cases.
+- A middleware that neither calls `next()` nor returns a response gives an empty 200 response with the headers it set. This is the same on every Hono version, although Hono's own default was a 404 before 4.8.0.
+- Inside `handleMiddleware`, the matched route is always `/*`, because a Pages `_middleware` function has no Hono routes. `c.req.routePath` returns `/*` on Hono v4 and is `undefined` on Hono v5, which removed the property. `routePath(c)` from `hono/route` returns `/*` on Hono 4.8.0 and later, including v5.
+- `hono/conninfo` does not exist before 4.4.0, so this package defines the type of `getConnInfo` itself, with the same structure as `GetConnInfo`.
+- `c.executionCtx.props` is an empty object with `handle` and `undefined` with `handleMiddleware`, as in the original adapter. Early 4.x versions do not have `props` in the `ExecutionContext` type.
+
+In Node.js, for example in tests, the package needs version 20 or later. Hono v5 itself needs 22.12.0 or later.
 
 ## API
 
 - `handle(app)`: turns a Hono app into a Pages function (`onRequest`).
-- `handleMiddleware(middleware)`: turns a Hono middleware into a Pages `_middleware` function, with `c.env.eventContext` bound.
+- `handleMiddleware(middleware)`: turns a Hono middleware into a Pages `_middleware` function, with the Pages event context available as `c.env.eventContext`.
 - `serveStatic()`: middleware for advanced mode that serves the `ASSETS` binding.
-- `getConnInfo(c)`: connection information for the request, currently the client IP from `cf-connecting-ip`.
+- `getConnInfo(c)`: returns the connection information of the request. Only the client IP is available, from the `cf-connecting-ip` header.
 - `EventContext` (type): the Cloudflare Pages event context passed to Pages functions.
 
 ## Development

@@ -3,8 +3,7 @@ import type { Context } from "hono";
 import { describe, expect, it } from "vitest";
 import { getConnInfo } from "./conninfo";
 
-// `Context` is not a value export in older Hono 4.x versions, so capture a
-// context from a throwaway app instead of constructing one directly.
+// `Context` is not a value export in older Hono 4.x versions, so capture a context from a temporary app instead of constructing one directly.
 async function contextFor(req: Request): Promise<Context> {
   let captured: Context | undefined;
   const app = new Hono();

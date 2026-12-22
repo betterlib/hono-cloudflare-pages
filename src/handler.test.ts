@@ -91,8 +91,7 @@ describe("Adapter for Cloudflare Pages", () => {
       const env = c.env as Env["Bindings"] & { eventContext: EventContext };
       return c.json({
         functionPath: env.eventContext.functionPath,
-        // `props` is only in the `ExecutionContext` type from later 4.x
-        // versions, but it is passed at runtime on every version.
+        // `props` is only in the `ExecutionContext` type from later 4.x versions, but it is passed at runtime on every version.
         props: (c.executionCtx as unknown as { props: unknown }).props,
       });
     });
@@ -322,8 +321,7 @@ describe("Middleware adapter for Cloudflare Pages", () => {
     const eventContext = createEventContext({ request });
     const res = await handler(eventContext);
     expect(res.status).toBe(200);
-    // Path decoding changed across Hono 4.x releases, so compare against
-    // the installed version's own calculation instead of a fixed string.
+    // Path decoding changed across Hono 4.x releases, so compare against the installed version's own calculation instead of a fixed string.
     expect(await res.json()).toEqual({
       path: new Hono().getPath(request, {}),
     });
