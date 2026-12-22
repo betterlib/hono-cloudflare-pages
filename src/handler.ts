@@ -206,7 +206,12 @@ declare abstract class FetcherLike {
  */
 export const serveStatic = (): MiddlewareHandler => {
   return async (c) => {
-    const env = c.env as { ASSETS: FetcherLike };
+    const env = c.env as { ASSETS?: FetcherLike } | undefined;
+    if (typeof env?.ASSETS?.fetch !== "function") {
+      throw new TypeError(
+        "serveStatic() requires the ASSETS binding, which Cloudflare Pages provides in advanced mode"
+      );
+    }
     const res = await env.ASSETS.fetch(c.req.raw);
     if (res.status === 404) {
       return c.notFound();

@@ -373,4 +373,21 @@ describe("serveStatic()", () => {
     expect(res.status).toBe(404);
     expect(await res.text()).toBe("404 Not Found");
   });
+
+  it("Should throw a clear error if the ASSETS binding is missing", async () => {
+    const request = new Request("http://localhost/foo.png");
+    const eventContext = createEventContext({
+      request,
+      env: {
+        ASSETS: undefined as unknown as { fetch: typeof fetch },
+        TOKEN: "HONOISHOT",
+      },
+    });
+    const handler = handleMiddleware((c, next) => serveStatic()(c, next));
+    await expect(handler(eventContext)).rejects.toThrowError(
+      new TypeError(
+        "serveStatic() requires the ASSETS binding, which Cloudflare Pages provides in advanced mode"
+      )
+    );
+  });
 });
