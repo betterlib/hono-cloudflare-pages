@@ -36,6 +36,9 @@
     "skills",
     "THIRD_PARTY_NOTICES.md"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "peerDependencies": {
     "hono": "^4 || ^5 || >=6"
   },
