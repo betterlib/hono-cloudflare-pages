@@ -4,7 +4,7 @@ Thanks for your interest in improving hono-cloudflare-pages! This guide gets you
 
 ## Getting set up
 
-Develop on Node.js 22, the lowest supported version (>= 22.12.0). `.nvmrc` pins the 22 line, so fnm (with `--use-on-cd`) or nvm switch to it automatically. Config files are plain JavaScript so they run on Node.js 22 without a TypeScript loader. Then install the dependencies:
+Develop on Node.js 22.12.0 or later, which the development tools and Hono v5 need. `package.json` has no `engines` field on purpose, because this requirement does not apply to users of the package (see the compatibility section of the README). `.nvmrc` pins the 22 line, so fnm (with `--use-on-cd`) or nvm switch to it automatically. Config files are plain JavaScript so they run on Node.js 22 without a TypeScript loader. Then install the dependencies:
 
 ```sh
 npm install
@@ -14,7 +14,7 @@ npm install
 
 On npm 11, npm runs install scripts only for the packages listed in `allowScripts` in `package.json` (currently `esbuild` and `workerd`, which check their platform binaries). If `npm install` reports a new package with an install script, review it before adding it with `npm approve-scripts <package>`, and keep the entry name-only so version bumps do not drop it.
 
-Dependabot opens weekly update pull requests for npm packages and GitHub Actions. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the minimum supported Node.js line.
+Dependabot opens weekly update pull requests for npm packages and GitHub Actions. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the lowest Node.js line used for development.
 
 ## Scripts
 
