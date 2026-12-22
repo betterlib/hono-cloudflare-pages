@@ -54,8 +54,8 @@ jobs:
       fail-fast: false
       matrix:
         # The peer range floor, the latest 4.x, the v5 floor, and the latest 5.x.
-        # The 4.0.0 job also exercises the fallback used on Hono versions without a `Context` value export.
-        hono: ["4.0.0", "^4", "5.0.0", "^5"]
+        # 4.0.0 and 4.12.22 are the first and last versions that use the fallback for a missing `Context` value export.
+        hono: ["4.0.0", "4.12.22", "^4", "5.0.0", "^5"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The same versions as the compat job.
+        # The peer range floor, the latest 4.x, the v5 floor, and the latest 5.x.
         # The 4.0.0 job covers the `handleMiddleware` fallback in a real `_middleware`.
         hono: ["4.0.0", "^4", "5.0.0", "^5"]
     steps:
