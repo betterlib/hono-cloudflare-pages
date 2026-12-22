@@ -146,6 +146,11 @@ async function runMiddleware<E extends Env, P extends string, I extends Input>(
     throw context.error;
   }
 
+  // Without a response, `context.res` defaults to a 404 before Hono 4.8.0 and to an empty 200 since then.
+  if (!context.finalized) {
+    return context.body(null, 200);
+  }
+
   return context.res;
 }
 
