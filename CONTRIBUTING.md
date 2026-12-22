@@ -23,6 +23,7 @@ Dependabot opens weekly update pull requests for npm packages and GitHub Actions
 | `npm run build` | Bundle ESM + type declarations with tsdown |
 | `npm run test` | Run the unit tests once with vitest (`npm run test:watch` to keep them running) |
 | `npm run test:e2e` | Build, then serve `test/fixtures/*` with `wrangler pages dev` and check the responses |
+| `npm run test:dist` | Run the built package with the Node.js test runner. CI does this on Node.js 20 with Hono v4. Run `npm run build` first. |
 | `npm run check:skills` | Validate the skills in `skills/` (frontmatter and the required sections) |
 | `npm run check:package` | Check the built package with publint and Are the Types Wrong (`exports`, `types`, ESM-only resolution). Run `npm run build` first. |
 | `npm run test:coverage` | Run the unit tests with a coverage report |
@@ -120,7 +121,7 @@ Scopes are optional. The known ones are `handler`, `conninfo`, `compat`, `e2e`, 
 
 - Keep each pull request focused and add tests for any new behaviour.
 - The pull request title must be a Conventional Commit message (the `pr-title` check runs commitlint on it), because pull requests are squash-merged and the title becomes the commit on `main`.
-- Fill in the pull request template and make sure the full check set above passes. CI runs the unit tests on Node 22 and 24, the Hono compat matrix, the end-to-end tests on the same Hono versions, and a gitleaks scan of the history.
+- Fill in the pull request template and make sure the full check set above passes. CI runs the unit tests on Node 22 and 24, the built package on Node 20, the Hono compat matrix, the end-to-end tests on the same Hono versions, and a gitleaks scan of the history.
 - Any change to the API or the supported Hono versions must update the skill under `skills/` and the compatibility notes in the README in the same pull request.
 
 ## Agent skills

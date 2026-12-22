@@ -5,8 +5,8 @@ export default defineConfig({
   format: ["esm"],
   dts: true,
   clean: true,
-  // Node >= 22 supports ES2024
-  target: "node22",
+  // The lowest version in `engines`
+  target: "node20",
   platform: "node",
   // Hono comes from the user's project (it is a peer dependency).
   deps: {

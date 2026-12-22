@@ -35,6 +35,17 @@ jobs:
       - run: npm run build
       - run: npm run check:skills
       - run: npm run check:package
+      # The tools need Node.js 22, so only the built package runs on 20, the lowest version in `engines`.
+      # Hono v5 needs Node.js 22 as well, so this uses Hono v4.
+      - if: matrix.node-version == 22
+        run: npm install --no-save --ignore-scripts hono@^4
+      - if: matrix.node-version == 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+          package-manager-cache: false
+      - if: matrix.node-version == 22
+        run: npm run test:dist
 
   compat:
     runs-on: ubuntu-latest
