@@ -304,6 +304,47 @@ describe("Middleware adapter for Cloudflare Pages", () => {
     expect(res.headers.getSetCookie()).toEqual(["a=1", "b=2"]);
   });
 
+  it("Should run the middleware for non-standard request methods", async () => {
+    const request = new Request("http://localhost/api/foo", {
+      method: "PROPFIND",
+    });
+    const handler = handleMiddleware(async (c) => c.text(c.req.method));
+    const res = await handler(createEventContext({ request }));
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("PROPFIND");
+  });
+
+  it("Should run the middleware for paths with an encoded line break", async () => {
+    const request = new Request("http://localhost/api/foo%0Abar");
+    const next = vi.fn().mockResolvedValue(new Response("page"));
+    const handler = handleMiddleware(async (_c, next) => {
+      await next();
+    });
+    const res = await handler(createEventContext({ request, next }));
+    expect(next).toHaveBeenCalled();
+    expect(res.status).toBe(200);
+  });
+
+  it("Should keep concurrent requests to one handler separate", async () => {
+    const handler = handleMiddleware(async (c, next) => {
+      await next();
+      return c.text(`${c.req.path} ${await c.res.text()}`);
+    });
+    const respond = async (path: string) => {
+      const res = await handler(
+        createEventContext({
+          request: new Request(`http://localhost${path}`),
+          next: async () => new Response(`page of ${path}`),
+        })
+      );
+      return res.text();
+    };
+    expect(await Promise.all([respond("/a"), respond("/b")])).toEqual([
+      "/a page of /a",
+      "/b page of /b",
+    ]);
+  });
+
   it("Should expose the request path as c.req.path", async () => {
     const request = new Request("http://localhost/api/foo/42");
     const handler = handleMiddleware(async (c) => c.json({ path: c.req.path }));
