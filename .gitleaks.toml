@@ -1,0 +1,7 @@
+# gitleaks config: the default rules, plus the paths to skip.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dummy binding value in the ported Hono unit tests"
+regexes = ['''HONOISHOT''']
