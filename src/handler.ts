@@ -2,6 +2,7 @@ import * as hono from "hono";
 import { Hono } from "hono";
 import type { Context, Env, Input, MiddlewareHandler, Schema } from "hono";
 import { HTTPException } from "hono/http-exception";
+import type { Router } from "hono/router";
 
 // `BlankSchema` is not part of Hono's public API, so it is defined here with the same shape Hono uses internally (`{}`).
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -72,8 +73,9 @@ type ContextConstructor = new (
   }
 ) => Context;
 
-const ContextConstructor = (hono as unknown as { Context?: ContextConstructor })
-  .Context;
+// Bundlers warn about `hono.Context` on versions that do not export it, so the lookup is dynamic.
+const ContextConstructor = Reflect.get(hono, "Context") as
+  ContextConstructor | undefined;
 
 // Reuse the installed Hono version's own path calculation and router so `c.req.path` and the matched route are what a Hono app would see.
 // The app never handles a request.
@@ -87,7 +89,6 @@ const createRequestResolver = () => {
     matchResult,
   });
 };
-let resolveRequest: ReturnType<typeof createRequestResolver> | undefined;
 
 // The same default a Hono app passes to its contexts.
 // Without it, `c.notFound()` falls back to an empty 200 response.
@@ -150,6 +151,45 @@ async function runMiddleware<E extends Env, P extends string, I extends Input>(
   return context.res;
 }
 
+// Matches every request, unlike Hono's default router on the versions that need the fallback.
+// That router throws on methods such as PROPFIND in 4.0.0, and `*` does not match a path with a decoded line break in later versions.
+const createSingleRouteRouter = <T>(): Router<T> => {
+  const handlers: [T, Record<string, string>][] = [];
+  return {
+    name: "SingleRouteRouter",
+    add: (_method, _path, handler) => {
+      handlers.push([handler, {}]);
+    },
+    match: () => [handlers],
+  };
+};
+
+// Hono versions without a `Context` value export: let a Hono app create the context instead.
+// The middleware itself, including its `next()` (which calls the Pages `next`), runs through `runMiddleware` exactly as with a constructed context.
+const createFallbackHandler = <
+  E extends Env,
+  P extends string,
+  I extends Input,
+>(
+  middleware: MiddlewareHandler<MiddlewareEnv<E>, P, I>
+): PagesFunction<E["Bindings"]> => {
+  const app = new Hono<MiddlewareEnv<Env>>({
+    router: createSingleRouteRouter(),
+  });
+  app.onError((error) => {
+    throw error;
+  });
+  app.use(async (c) =>
+    runMiddleware(middleware, c as unknown as Context, c.env.eventContext)
+  );
+  return async (executionCtx) =>
+    app.fetch(
+      executionCtx.request,
+      { ...executionCtx.env, eventContext: executionCtx },
+      executionCtx as Parameters<typeof app.fetch>[2]
+    );
+};
+
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
 export function handleMiddleware<
   E extends Env = {},
@@ -159,42 +199,19 @@ export function handleMiddleware<
   middleware: MiddlewareHandler<MiddlewareEnv<E>, P, I>
 ): PagesFunction<E["Bindings"]> {
   /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
+  if (!ContextConstructor) {
+    return createFallbackHandler(middleware);
+  }
+
+  const resolveRequest = createRequestResolver();
   return async (executionCtx) => {
-    const env = { ...executionCtx.env, eventContext: executionCtx };
-
-    if (ContextConstructor) {
-      resolveRequest ??= createRequestResolver();
-      const context = new ContextConstructor(executionCtx.request, {
-        env,
-        executionCtx,
-        ...resolveRequest(executionCtx.request),
-        notFoundHandler,
-      });
-      return runMiddleware(middleware, context, executionCtx);
-    }
-
-    // Hono versions without a `Context` value export: let a temporary Hono app create the context instead.
-    // The middleware itself, including its `next()` (which calls the Pages `next`), runs through `runMiddleware` exactly as in the direct path above.
-    const app = new Hono();
-    app.onError((error) => {
-      throw error;
+    const context = new ContextConstructor(executionCtx.request, {
+      env: { ...executionCtx.env, eventContext: executionCtx },
+      executionCtx,
+      ...resolveRequest(executionCtx.request),
+      notFoundHandler,
     });
-    app.use(async (c) =>
-      runMiddleware(middleware, c as unknown as Context, executionCtx)
-    );
-
-    try {
-      return await app.fetch(
-        executionCtx.request,
-        env as Parameters<Hono["fetch"]>[1],
-        executionCtx as Parameters<Hono["fetch"]>[2]
-      );
-    } catch (error) {
-      if (error instanceof HTTPException) {
-        return error.getResponse();
-      }
-      throw error;
-    }
+    return runMiddleware(middleware, context, executionCtx);
   };
 }
 
