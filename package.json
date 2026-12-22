@@ -37,7 +37,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=20"
   },
   "peerDependencies": {
     "hono": "^4 || ^5 || >=6"

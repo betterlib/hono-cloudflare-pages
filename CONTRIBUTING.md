@@ -4,7 +4,7 @@ Thanks for your interest in improving hono-cloudflare-pages! This guide gets you
 
 ## Getting set up
 
-Develop on Node.js 22, the lowest supported version (>= 22.12.0). `.nvmrc` pins the 22 line, so fnm (with `--use-on-cd`) or nvm switch to it automatically. Config files are plain JavaScript so they run on Node.js 22 without a TypeScript loader. Then install the dependencies:
+Develop on Node.js 22 (the dev tooling requires >= 22.12.0, while the published package declares `>=20` since it runs on Cloudflare Pages). `.nvmrc` pins the 22 line, so fnm (with `--use-on-cd`) or nvm switch to it automatically. Config files are plain JavaScript so they run on Node.js 22 without a TypeScript loader. Then install the dependencies:
 
 ```sh
 npm install
