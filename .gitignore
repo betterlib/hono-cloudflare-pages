@@ -1,0 +1,13 @@
+.private/
+.claude/
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.wrangler/
+.cache/

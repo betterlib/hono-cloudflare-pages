@@ -1,0 +1,99 @@
+{
+  "name": "hono-cloudflare-pages",
+  "version": "1.0.0",
+  "description": "Cloudflare Pages adapter for Hono, continued for Hono v5",
+  "keywords": [
+    "hono",
+    "cloudflare",
+    "cloudflare-pages",
+    "pages",
+    "adapter",
+    "wrangler",
+    "typescript"
+  ],
+  "homepage": "https://github.com/betterlib/hono-cloudflare-pages#readme",
+  "bugs": {
+    "url": "https://github.com/betterlib/hono-cloudflare-pages/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betterlib/hono-cloudflare-pages.git"
+  },
+  "license": "MIT",
+  "author": "otoneko.",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "peerDependencies": {
+    "hono": "^4 || ^5 || >=6"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "prettier --write . && eslint --fix .",
+    "check:package": "publint && attw --pack . --profile esm-only",
+    "check:skills": "node scripts/validate-skills.mjs",
+    "ci": "prettier --check . && eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "prepare": "simple-git-hooks",
+    "prepublishOnly": "npm run build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run build && vitest run --config vitest.e2e.config.js",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "hono": "^5.0.4",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "simple-git-hooks": "^2.14.0",
+    "tsdown": "^0.23.11",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.2"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd": true
+  },
+  "simple-git-hooks": {
+    "commit-msg": "npx --no -- commitlint --edit \"$1\"",
+    "pre-commit": "npx --no -- lint-staged"
+  },
+  "lint-staged": {
+    "*.{js,mjs,ts}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,jsonc,yml,yaml}": "prettier --write"
+  }
+}
