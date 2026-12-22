@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for your interest in improving hono-cloudflare-pages! This guide gets you set up and explains how the project is put together. If anything here is unclear, opening an issue to ask is welcome. To report a security problem, follow [SECURITY.md](./SECURITY.md) instead of opening an issue.
+Thanks for your interest in improving hono-cloudflare-pages! This guide gets you set up and explains how the project is put together. If anything here is unclear, please open an issue and ask. To report a security problem, follow [SECURITY.md](./SECURITY.md) instead of opening an issue.
 
 ## Getting set up
 
-Develop on Node.js 22 (the dev tooling requires >= 22.12.0, while the published package declares `>=20` since it runs on Cloudflare Pages). `.nvmrc` pins the 22 line, so fnm (with `--use-on-cd`) or nvm switch to it automatically. Config files are plain JavaScript so they run on Node.js 22 without a TypeScript loader. Then install the dependencies:
+Develop on Node.js 22.12.0 or later, which the development tools and Hono v5 need. The published package declares `>=20` in `engines`, because it runs on Cloudflare Pages and Hono v4 users may still be on Node.js 20. `.nvmrc` pins the 22 line, so fnm (with `--use-on-cd`) or nvm switch to it automatically. Config files are plain JavaScript so they run on Node.js 22 without a TypeScript loader. Then install the dependencies:
 
 ```sh
 npm install
@@ -14,7 +14,7 @@ npm install
 
 On npm 11, npm runs install scripts only for the packages listed in `allowScripts` in `package.json` (currently `esbuild` and `workerd`, which check their platform binaries). If `npm install` reports a new package with an install script, review it before adding it with `npm approve-scripts <package>`, and keep the entry name-only so version bumps do not drop it.
 
-Dependabot opens weekly update pull requests for npm packages and GitHub Actions. The `dependabot-auto-merge` workflow enables auto-merge for minor and patch updates of dev dependencies, and GitHub merges them once the required checks pass. Updates of `hono`, GitHub Actions, and major versions are merged by hand. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the lowest Node.js line used for development.
+Dependabot opens weekly update pull requests for npm packages and GitHub Actions. The `dependabot-auto-merge` workflow enables auto-merge for minor and patch updates of dev dependencies, and GitHub merges them once the required checks pass. Updates of `hono`, GitHub Actions, and major versions are merged by hand. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and made by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the lowest Node.js line used for development.
 
 ## Scripts
 
@@ -43,19 +43,19 @@ npm run ci && npm run typecheck && npm run test && npm run build && npm run test
 
 ## Compatibility
 
-The peer range is `hono ^4 || ^5 || >=6`, with a verified floor of Hono 4.0.0. CI runs type checking, the unit tests, and the end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x. To reproduce a compat job locally, swap the installed Hono without saving it (add `npm run test:e2e` for an e2e job):
+The peer range is `hono ^4 || ^5 || >=6`, and the oldest tested version is 4.0.0. CI runs type checking, the unit tests, and the end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x. To reproduce a compat job locally, swap the installed Hono without saving it (add `npm run test:e2e` for an e2e job):
 
 ```sh
 npm install --no-save --ignore-scripts hono@4.0.0
 npm run typecheck && npm run test
 ```
 
-Two version quirks shape the implementation, and both are covered by the 4.0.0 job:
+The implementation works around two version differences, and the 4.0.0 job covers both:
 
-- `Context` is only a type export from `hono` before 4.12.23, so `handleMiddleware` falls back to creating the context through a throwaway Hono app on those versions.
-- `hono/conninfo` only exists from 4.4.0, so `getConnInfo` uses a structurally identical local type instead of importing `GetConnInfo`.
+- `Context` is only a type export from `hono` before 4.12.23, so `handleMiddleware` uses a temporary Hono app to create the context on those versions.
+- `hono/conninfo` only exists from 4.4.0, so `getConnInfo` uses its own type with the same structure as `GetConnInfo`.
 
-Do not raise the floor or narrow the peer range without checking the candidate versions the same way.
+Do not raise the oldest supported version or narrow the peer range without checking the affected versions the same way.
 
 ## Conventions
 
