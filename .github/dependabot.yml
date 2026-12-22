@@ -15,6 +15,8 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+        # Hono gets its own pull request, because it is never auto-merged.
+        exclude-patterns: [hono]
         update-types: [minor, patch]
     ignore:
       # TypeScript stays on 6.x (typescript-eslint does not support 7.x yet)

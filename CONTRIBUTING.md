@@ -14,7 +14,7 @@ npm install
 
 On npm 11, npm runs install scripts only for the packages listed in `allowScripts` in `package.json` (currently `esbuild` and `workerd`, which check their platform binaries). If `npm install` reports a new package with an install script, review it before adding it with `npm approve-scripts <package>`, and keep the entry name-only so version bumps do not drop it.
 
-Dependabot opens weekly update pull requests for npm packages and GitHub Actions. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the lowest Node.js line used for development.
+Dependabot opens weekly update pull requests for npm packages and GitHub Actions. The `dependabot-auto-merge` workflow enables auto-merge for minor and patch updates of dev dependencies, and GitHub merges them once the required checks pass. Updates of `hono`, GitHub Actions, and major versions are merged by hand. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the lowest Node.js line used for development.
 
 ## Scripts
 
