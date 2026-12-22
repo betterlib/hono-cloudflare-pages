@@ -94,7 +94,7 @@ The address comes from the `cf-connecting-ip` header. The returned value is assi
 | 5.0.0 to latest 5.x | Yes |
 | 6.x and later | Declared in the peer range; not tested yet |
 
-CI runs the unit tests and type checks (including consumer-side type usage) against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x, and the `wrangler pages dev` end-to-end tests against the latest 4.x and 5.x.
+CI runs the unit tests, the type checks (including consumer-side type usage), and the `wrangler pages dev` end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x.
 
 The 4.0.0 floor is deliberate and verified, not just declared:
 
