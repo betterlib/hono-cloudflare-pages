@@ -65,7 +65,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        hono: ["^4", "^5"]
+        # The same versions as the compat job.
+        # The 4.0.0 job covers the `handleMiddleware` fallback in a real `_middleware`.
+        hono: ["4.0.0", "^4", "5.0.0", "^5"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
