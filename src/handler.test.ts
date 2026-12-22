@@ -278,6 +278,41 @@ describe("Middleware adapter for Cloudflare Pages", () => {
     await handler(eventContext);
     expect(eventContext.data.user).toBe("Joe");
   });
+
+  it("Should respond with 404 when the middleware returns c.notFound()", async () => {
+    const request = new Request("http://localhost/api/foo");
+    const handler = handleMiddleware(async (c) => c.notFound());
+    const next = vi.fn();
+    const eventContext = createEventContext({ request, next });
+    const res = await handler(eventContext);
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("404 Not Found");
+  });
+
+  it("Should expose the request path as c.req.path", async () => {
+    const request = new Request("http://localhost/api/foo/42");
+    const handler = handleMiddleware(async (c) => c.json({ path: c.req.path }));
+    const eventContext = createEventContext({ request });
+    const res = await handler(eventContext);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ path: "/api/foo/42" });
+  });
+
+  it("Should expose encoded request paths the same way a Hono app does", async () => {
+    const request = new Request(
+      "http://localhost/api/%E3%81%82%20b/foo%2Fbar?x=1"
+    );
+    const handler = handleMiddleware(async (c) => c.json({ path: c.req.path }));
+    const eventContext = createEventContext({ request });
+    const res = await handler(eventContext);
+    expect(res.status).toBe(200);
+    // Path decoding changed across Hono 4.x releases, so compare against
+    // the installed version's own calculation instead of a fixed string.
+    expect(await res.json()).toEqual({
+      path: new Hono().getPath(request, {}),
+    });
+  });
 });
 
 describe("serveStatic()", () => {
@@ -318,5 +353,24 @@ describe("serveStatic()", () => {
 
     expect(assetsFetch).toHaveBeenCalledWith(request);
     expect(res.status).toBe(404);
+  });
+
+  it("Should respond with 404 through handleMiddleware if ASSETS.fetch returns a 404 response", async () => {
+    const assetsFetch = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 404 }));
+    const request = new Request("http://localhost/foo.png");
+    const env = {
+      ASSETS: { fetch: assetsFetch },
+      TOKEN: "HONOISHOT",
+    };
+
+    const eventContext = createEventContext({ request, env });
+    const handler = handleMiddleware((c, next) => serveStatic()(c, next));
+    const res = await handler(eventContext);
+
+    expect(assetsFetch).toHaveBeenCalledWith(request);
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("404 Not Found");
   });
 });

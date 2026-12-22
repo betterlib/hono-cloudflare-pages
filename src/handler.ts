@@ -66,11 +66,30 @@ export const handle =
 // in `handleMiddleware` below covers those versions.
 type ContextConstructor = new (
   req: Request,
-  options: { env: unknown; executionCtx: unknown }
+  options: {
+    env: unknown;
+    executionCtx: unknown;
+    path: string;
+    notFoundHandler: (context: Context) => Response;
+  }
 ) => Context;
 
 const ContextConstructor = (hono as unknown as { Context?: ContextConstructor })
   .Context;
+
+// Reuse the installed Hono version's own path calculation so `c.req.path`
+// matches what a Hono app would see, including encoded paths. The app is
+// only used for its public `getPath` and never handles a request.
+let pathApp: Hono | undefined;
+const getPath = (request: Request): string => {
+  pathApp ??= new Hono();
+  return pathApp.getPath(request, {});
+};
+
+// The same default a Hono app passes to its contexts. Without it,
+// `c.notFound()` falls back to an empty 200 response.
+const notFoundHandler = (context: Context): Response =>
+  context.text("404 Not Found", 404);
 
 type MiddlewareEnv<E extends Env> = E & {
   Bindings: {
@@ -139,6 +158,8 @@ export function handleMiddleware<
       const context = new ContextConstructor(executionCtx.request, {
         env,
         executionCtx,
+        path: getPath(executionCtx.request),
+        notFoundHandler,
       });
       return runMiddleware(middleware, context, executionCtx);
     }
