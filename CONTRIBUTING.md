@@ -14,7 +14,7 @@ npm install
 
 On npm 11, npm runs install scripts only for the packages listed in `allowScripts` in `package.json` (currently `esbuild` and `workerd`, which check their platform binaries). If `npm install` reports a new package with an install script, review it before adding it with `npm approve-scripts <package>`, and keep the entry name-only so version bumps do not drop it.
 
-Dependabot opens weekly update pull requests for npm packages and GitHub Actions. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the minimum supported Node.js line.
+Dependabot opens weekly update pull requests for npm packages and GitHub Actions. Major updates of `hono`, `typescript`, and `@types/node` are ignored on purpose and adopted by hand: a new Hono major needs the compat matrix checked first, TypeScript stays on 6.x while typescript-eslint does not support 7.x, and `@types/node` follows the lowest Node.js line used for development.
 
 ## Scripts
 
@@ -42,7 +42,7 @@ npm run ci && npm run typecheck && npm run test && npm run build && npm run test
 
 ## Compatibility
 
-The peer range is `hono ^4 || ^5 || >=6`, with a verified floor of Hono 4.0.0. CI checks type checking and the unit tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x, and the end-to-end tests against the latest 4.x and 5.x. To reproduce a compat job locally, swap the installed Hono without saving it:
+The peer range is `hono ^4 || ^5 || >=6`, with a verified floor of Hono 4.0.0. CI runs type checking, the unit tests, and the end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x. To reproduce a compat job locally, swap the installed Hono without saving it (add `npm run test:e2e` for an e2e job):
 
 ```sh
 npm install --no-save --ignore-scripts hono@4.0.0
@@ -60,6 +60,7 @@ Do not raise the floor or narrow the peer range without checking the candidate v
 
 - **Formatting is Prettier** (`.prettierrc.json`) and **linting is ESLint** (`eslint.config.js`, `typescript-eslint`'s recommended rules, with `eslint-config-prettier` disabling any ESLint rule that would conflict with Prettier's formatting). The `pre-commit` hook runs both on staged files.
 - **Unit tests live next to the code** as `*.test.ts`. End-to-end tests live in `test/e2e`, the sites they serve in `test/fixtures`, and consumer-side type usage in `test/types`.
+- **`examples/basic` is for users**, not a test fixture. CI does not run it, so follow its README once when you change the API it uses.
 - **Comments and docs are in English** and kept brief. Do not break a sentence across lines; wrap only at paragraph, list item, heading, or code block boundaries.
 - **Type-only imports use `import type`** (`verbatimModuleSyntax` is on).
 - **Keep the public API identical to the removed adapter**: `handle`, `handleMiddleware`, `serveStatic`, `getConnInfo`, and the `EventContext` type, with the same signatures. Derived code keeps its notice in `THIRD_PARTY_NOTICES.md`.
@@ -119,7 +120,7 @@ Scopes are optional. The known ones are `handler`, `conninfo`, `compat`, `e2e`, 
 
 - Keep each pull request focused and add tests for any new behaviour.
 - The pull request title must be a Conventional Commit message (the `pr-title` check runs commitlint on it), because pull requests are squash-merged and the title becomes the commit on `main`.
-- Fill in the pull request template and make sure the full check set above passes. CI runs the unit tests on Node 22 and 24, the Hono compat matrix, the end-to-end tests on Hono v4 and v5, and a gitleaks scan of the history.
+- Fill in the pull request template and make sure the full check set above passes. CI runs the unit tests on Node 22 and 24, the Hono compat matrix, the end-to-end tests on the same Hono versions, and a gitleaks scan of the history.
 - Any change to the API or the supported Hono versions must update the skill under `skills/` and the compatibility notes in the README in the same pull request.
 
 ## Agent skills

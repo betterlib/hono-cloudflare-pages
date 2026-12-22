@@ -1,0 +1,15 @@
+{
+  "name": "hono-cloudflare-pages-example-basic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev"
+  },
+  "dependencies": {
+    "hono": "^5.0.4",
+    "hono-cloudflare-pages": "^1.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}
