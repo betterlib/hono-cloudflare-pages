@@ -42,7 +42,7 @@ npm run ci && npm run typecheck && npm run test && npm run build && npm run test
 
 ## Compatibility
 
-The peer range is `hono ^4 || ^5 || >=6`, with a verified floor of Hono 4.0.0. CI checks type checking and the unit tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x, and the end-to-end tests against the latest 4.x and 5.x. To reproduce a compat job locally, swap the installed Hono without saving it:
+The peer range is `hono ^4 || ^5 || >=6`, with a verified floor of Hono 4.0.0. CI runs type checking, the unit tests, and the end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x. To reproduce a compat job locally, swap the installed Hono without saving it (add `npm run test:e2e` for an e2e job):
 
 ```sh
 npm install --no-save --ignore-scripts hono@4.0.0
@@ -119,7 +119,7 @@ Scopes are optional. The known ones are `handler`, `conninfo`, `compat`, `e2e`, 
 
 - Keep each pull request focused and add tests for any new behaviour.
 - The pull request title must be a Conventional Commit message (the `pr-title` check runs commitlint on it), because pull requests are squash-merged and the title becomes the commit on `main`.
-- Fill in the pull request template and make sure the full check set above passes. CI runs the unit tests on Node 22 and 24, the Hono compat matrix, the end-to-end tests on Hono v4 and v5, and a gitleaks scan of the history.
+- Fill in the pull request template and make sure the full check set above passes. CI runs the unit tests on Node 22 and 24, the Hono compat matrix, the end-to-end tests on the same Hono versions, and a gitleaks scan of the history.
 - Any change to the API or the supported Hono versions must update the skill under `skills/` and the compatibility notes in the README in the same pull request.
 
 ## Agent skills
