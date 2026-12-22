@@ -1,0 +1,33 @@
+name: dependabot-auto-merge
+
+# Enables auto-merge on Dependabot pull requests that only update dev dependencies within minor or patch ranges.
+# GitHub merges them after the checks required by the main ruleset pass.
+# Everything else stays manual: major updates, GitHub Actions updates, and any update of hono, which is also the peer dependency.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  enable-auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'betterlib/hono-cloudflare-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        id: metadata
+      # For a grouped update, the action reports the most significant dependency type and update type in the group.
+      - if: >-
+          steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
+          steps.metadata.outputs.dependency-type == 'direct:development' &&
+          contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.metadata.outputs.update-type) &&
+          !contains(fromJSON(steps.metadata.outputs.updated-dependencies-json).*.dependencyName, 'hono')
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
