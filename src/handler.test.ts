@@ -290,6 +290,21 @@ describe("Middleware adapter for Cloudflare Pages", () => {
     expect(await res.text()).toBe("404 Not Found");
   });
 
+  it("Should respond with an empty 200 if the middleware neither calls next() nor returns a response", async () => {
+    const handler = handleMiddleware(async (c) => {
+      c.header("x-middleware", "ran");
+      c.header("set-cookie", "a=1", { append: true });
+      c.header("set-cookie", "b=2", { append: true });
+    });
+    const next = vi.fn();
+    const res = await handler(createEventContext({ next }));
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("");
+    expect(res.headers.get("x-middleware")).toBe("ran");
+    expect(res.headers.getSetCookie()).toEqual(["a=1", "b=2"]);
+  });
+
   it("Should expose the request path as c.req.path", async () => {
     const request = new Request("http://localhost/api/foo/42");
     const handler = handleMiddleware(async (c) => c.json({ path: c.req.path }));
