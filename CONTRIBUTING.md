@@ -43,7 +43,7 @@ npm run ci && npm run typecheck && npm run test && npm run build && npm run test
 
 ## Compatibility
 
-The peer range is `hono ^4 || ^5 || >=6`, and the oldest tested version is 4.0.0. CI runs type checking, the unit tests, and the end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x. To reproduce a compat job locally, swap the installed Hono without saving it (add `npm run test:e2e` for an e2e job):
+The peer range is `hono ^4 || ^5 || >=6`, and the oldest tested version is 4.0.0. CI runs type checking, the unit tests, and the end-to-end tests against Hono 4.0.0, the latest 4.x, 5.0.0, and the latest 5.x. Type checking and the unit tests also run against 4.12.22, the last version that needs the `Context` workaround below. To reproduce a compat job locally, swap the installed Hono without saving it (add `npm run test:e2e` for an e2e job):
 
 ```sh
 npm install --no-save --ignore-scripts hono@4.0.0
