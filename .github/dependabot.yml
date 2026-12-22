@@ -18,7 +18,7 @@ updates:
         update-types: [minor, patch]
     ignore:
       # TypeScript stays on 6.x (typescript-eslint does not support 7.x yet)
-      # and @types/node follows the minimum supported Node.js line (22).
+      # and @types/node follows the lowest Node.js line used for development (22).
       - dependency-name: typescript
         update-types: [version-update:semver-major]
       - dependency-name: "@types/node"
